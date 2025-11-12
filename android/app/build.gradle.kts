@@ -45,3 +45,12 @@ android {
 flutter {
     source = "../.."
 }
+
+// ADD THESE DEPENDENCIES AT THE BOTTOM:
+dependencies {
+    implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.7.10")
+    implementation(platform("com.google.firebase:firebase-bom:32.7.0"))
+    implementation("com.google.firebase:firebase-analytics")
+    implementation("com.google.firebase:firebase-auth")
+    implementation("com.google.firebase:firebase-firestore")
+}

@@ -60,7 +60,7 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyBcgvRsZdHHNRiPPEyLg3Ca6xlHzJojSns',
-    appId: '1:894229089593:android:adf691807956ef4657ece8',
+    appId: '1:894229089593:android:adf691807956ef4657ece8', // ← This one!
     messagingSenderId: '894229089593',
     projectId: 'travel-gear-app',
     storageBucket: 'travel-gear-app.firebasestorage.app',

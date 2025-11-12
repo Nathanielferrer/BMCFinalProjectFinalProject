@@ -4,29 +4,29 @@ class ProductCard extends StatelessWidget {
   final String productName;
   final double price;
   final String imageUrl;
-  final VoidCallback onTap; // 1. ADD THIS LINE
+  final VoidCallback onTap;
 
   const ProductCard({
     super.key,
     required this.productName,
     required this.price,
     required this.imageUrl,
-    required this.onTap, // 2. ADD THIS TO THE CONSTRUCTOR
+    required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    // 1. Wrap the Card in an InkWell widget
     return InkWell(
-      onTap: onTap, // 2. Call the function we passed in
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12), // Added for better touch area
       child: Card(
-        elevation: 3,
+        // This will now use the theme styling
         child: Column(
-          // 3. The rest of your Column code is UNCHANGED
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Image section
+            // Image takes 60% of space
             Expanded(
+              flex: 3,
               child: Image.network(
                 imageUrl,
                 fit: BoxFit.cover,
@@ -41,32 +41,35 @@ class ProductCard extends StatelessWidget {
                 },
               ),
             ),
-            // Text section
-            Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Product Name
-                  Text(
-                    productName,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
+            // Text takes 40% of space
+            Expanded(
+              flex: 2,
+              child: Padding(
+                padding: const EdgeInsets.all(10.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    Text(
+                      productName,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 4),
-                  // Price
-                  Text(
-                    'P${price.toStringAsFixed(2)}',
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.grey[700],
+                    const Spacer(), // Pushes price to bottom
+                    Text(
+                      'P${price.toStringAsFixed(2)}',
+                      style: TextStyle(
+                        fontSize: 15,
+                        color: Colors.grey[800],
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ],

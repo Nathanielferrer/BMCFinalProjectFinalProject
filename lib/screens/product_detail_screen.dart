@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:ecommerce_app/providers/cart_provider.dart'; // 1. ADD THIS
-import 'package:provider/provider.dart'; // 2. ADD THIS
+import 'package:ecommerce_app/providers/cart_provider.dart';
+import 'package:provider/provider.dart';
 
-class ProductDetailScreen extends StatelessWidget {
+// 1. Change StatelessWidget to StatefulWidget
+class ProductDetailScreen extends StatefulWidget {
   final Map<String, dynamic> productData;
   final String productId;
 
@@ -13,15 +14,41 @@ class ProductDetailScreen extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    // Extract data from the map for easier use
-    final String name = productData['name'] ?? 'No Name';
-    final String description = productData['description'] ?? 'No description available';
-    final String imageUrl = productData['imageUrl'] ?? '';
-    final double price = (productData['price'] ?? 0.0).toDouble();
+  // 2. Create the State class
+  State<ProductDetailScreen> createState() => _ProductDetailScreenState();
+}
 
-    // 3. ADD THIS LINE: Get the CartProvider
-    // We set listen: false because we are not rebuilding, just calling a function
+// 3. Rename the main class to _ProductDetailScreenState and extend State
+class _ProductDetailScreenState extends State<ProductDetailScreen> {
+  // 4. ADD OUR NEW STATE VARIABLE FOR QUANTITY
+  int _quantity = 1;
+
+  // 5. ADD THIS FUNCTION
+  void _incrementQuantity() {
+    setState(() {
+      _quantity++;
+    });
+  }
+
+  // 6. ADD THIS FUNCTION
+  void _decrementQuantity() {
+    // We don't want to go below 1
+    if (_quantity > 1) {
+      setState(() {
+        _quantity--;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // 7. We now access productData using 'widget'
+    final String name = widget.productData['name'] ?? 'No Name';
+    final String description = widget.productData['description'] ?? 'No description available';
+    final String imageUrl = widget.productData['imageUrl'] ?? '';
+    final double price = (widget.productData['price'] ?? 0.0).toDouble();
+
+    // 8. Get the CartProvider (same as before)
     final cart = Provider.of<CartProvider>(context, listen: false);
 
     return Scaffold(
@@ -50,6 +77,7 @@ class ProductDetailScreen extends StatelessWidget {
                 );
               },
             ),
+            // 9. Find the "Padding" widget that holds your "Add to Cart" button
             Padding(
               padding: const EdgeInsets.all(16.0),
               child: Column(
@@ -87,18 +115,53 @@ class ProductDetailScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 30),
-                  // 4. Find your "Add to Cart" button
+
+                  // 10. --- ADD THIS NEW SECTION ---
+                  // (before the "Add to Cart" button)
+                  const SizedBox(height: 20),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      // 11. DECREMENT BUTTON
+                      IconButton.filledTonal(
+                        icon: const Icon(Icons.remove),
+                        onPressed: _decrementQuantity,
+                      ),
+                      // 12. QUANTITY DISPLAY
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        child: Text(
+                          '$_quantity', // 13. Display our state variable
+                          style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                      // 14. INCREMENT BUTTON
+                      IconButton.filled(
+                        icon: const Icon(Icons.add),
+                        onPressed: _incrementQuantity,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                  // --- END OF NEW SECTION ---
+
+                  // 15. Find your "Add to Cart" button
                   ElevatedButton.icon(
                     onPressed: () {
-                      // 5. THIS IS THE NEW LOGIC!
-                      // Call the addItem function from our provider
-                      cart.addItem(productId, name, price);
+                      // 16. --- THIS IS THE UPDATED LOGIC ---
+                      // We now pass the _quantity from our state
+                      cart.addItem(
+                        widget.productId,
+                        name,
+                        price,
+                        _quantity, // 17. Pass the selected quantity
+                      );
 
-                      // 6. Show a confirmation pop-up
+                      // 18. Update the SnackBar message
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Added to cart'),
-                          duration: Duration(seconds: 2),
+                        SnackBar(
+                          content: Text('Added $_quantity x $name to cart!'),
+                          duration: const Duration(seconds: 2),
                         ),
                       );
                     },
